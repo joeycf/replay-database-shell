@@ -20,6 +20,19 @@
  *   crawlers, Amzn-SearchBot and Amzn-User, are separate tokens and stay on `*`.
  * - Bytespider crawls for ByteDance's Toutiao Search and AI. It is known to
  *   ignore robots.txt, which leaves it to the firewall.
+ * - meta-externalagent is Meta's AI crawler. Meta's crawler page says it
+ *   crawls "for use cases such as training foundation AI models or improving
+ *   products by indexing content directly". It was the busiest bot here, with
+ *   33.7k shell requests in the 30 days to 2026-12-20 (3x ClaudeBot). It came
+ *   in bursts: 17.3k page requests in 8 hours on 2026-11-24, the day the team
+ *   was paused for the overage. Since December it renders pages in a browser,
+ *   so a visit can also pull the game's fonts, scripts, replays.json and
+ *   analytics beacon. It spreads over 100+ IPs, so the per-IP rate limit
+ *   barely touches it, and meta.ai sent 0 referred visits. Meta documents this
+ *   group as the opt-out and caches robots.txt for up to 24 hours. The
+ *   firewall's crawler rule ("Challenge scrapers and disallowed crawlers")
+ *   challenges the same token. Meta's other crawlers are separate tokens and
+ *   stay on `*` (see below).
  *
  * Deliberately NOT listed, so they fall through to `User-agent: *`:
  * - Search crawlers: Googlebot and its variants, Bingbot (which also feeds
@@ -27,12 +40,21 @@
  *   SeznamBot.
  * - AI search and answer fetchers: OAI-SearchBot, ChatGPT-User, PerplexityBot,
  *   Perplexity-User, Claude-SearchBot, Claude-User, DuckAssistBot,
- *   Amzn-SearchBot, Amzn-User, ExaSearchBot and KeenableBot.
- * - AI-training crawlers (GPTBot, ClaudeBot, CCBot). They barely visit (GPTBot
- *   sent 1 request in an 11.5-hour log window), so blocking them saves nothing.
- *   Opting out of AI training is a content decision, not a cost one.
- * - Baiduspider, a search engine that sends real volume (~190 billed requests
- *   in that window) and no referrals. Blocking it is the owner's call.
+ *   Amzn-SearchBot, Amzn-User, ExaSearchBot and KeenableBot. Also Meta's
+ *   meta-webindexer (Meta AI search; Meta says allowing it "helps us cite and
+ *   link to your content in Meta's AI products") and meta-externalfetcher
+ *   (links a user asks Meta AI about).
+ * - Meta-ExternalAds, Meta's advertising crawler (0 requests in 30 days).
+ * - AI-training crawlers GPTBot, ClaudeBot and CCBot. Opting out of AI
+ *   training is a content decision, not a cost one. Each crawls from a few
+ *   IPs, so the firewall's per-IP rate limit ("Rate limit page routes per
+ *   IP") caps their bursts.
+ *   ClaudeBot is the busiest of them: about 10k requests in the 30 days to
+ *   2026-12-20, and 2.2k a day since 12-18. meta-externalagent is listed above
+ *   because its volume arrives from 100+ IPs.
+ * - Baiduspider, a search engine that sends real volume and no referrals
+ *   (~190 billed requests in the 11.5-hour log window this list was first
+ *   built from). Blocking it is the owner's call.
  * - Link-preview fetchers (facebookexternalhit, Twitterbot, Discordbot,
  *   Slackbot). Blocking them breaks shared-link previews.
  *
@@ -57,4 +79,7 @@ export const BLOCKED_CRAWLERS: readonly string[] = [
   // product, AI and non-English-search crawlers with no visitors here
   'Amazonbot',
   'Bytespider',
+  // Meta's AI crawler only: facebookexternalhit (link previews) and
+  // meta-webindexer (Meta AI search) stay on `*`
+  'meta-externalagent',
 ];

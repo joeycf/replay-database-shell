@@ -563,6 +563,8 @@ try {
     'amzn-user',
     'exasearchbot',
     'keenablebot',
+    'meta-webindexer',
+    'meta-externalfetcher',
     'facebookexternalhit',
     'twitterbot',
     'discordbot',
